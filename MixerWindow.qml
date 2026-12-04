@@ -361,15 +361,12 @@ Item {
 
         // -------------------------------------------------------------- body
 
-        Text {
+        DaemonStatus {
           visible: !mixer.available
           Layout.fillWidth: true
           Layout.margins: Style.space(24)
-          text: "The Pipeworks daemon is not running, or has no channels configured yet."
-          color: Util.alpha(Color.foreground, 0.5)
-          font.family: Style.font.family
-          font.pixelSize: Style.font.body
-          wrapMode: Text.WordWrap
+          service: root.shell && typeof root.shell.serviceFor === "function"
+            ? root.shell.serviceFor("pipeworks.mixer") : null
         }
 
         Flickable {

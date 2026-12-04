@@ -84,9 +84,53 @@ Item {
   Component.onCompleted: {
     checkDependencies()
     probe.running = true
+    installDesktopEntry()
   }
 
-  Component.onDestruction: stopDaemon()
+  Component.onDestruction: {
+    stopDaemon()
+    // The shell also tears services down when it reloads plugins or exits;
+    // the registry flips enabled first on a real disable, so only then does
+    // the launcher entry go.
+    if (root.pluginRegistry && root.pluginRegistry.enabled === false) removeDesktopEntry()
+  }
+
+  // ------------------------------------------------------ launcher entry
+  //
+  // Pipeworks opens as an app: pipeworks-mixer.desktop in
+  // ~/.local/share/applications puts it in the SUPER+SPACE search. Omarchy has
+  // no install hook, but runs a plugin's service exactly while it is enabled,
+  // so the service keeps the entry in place.
+  //
+  // Only a file carrying the X-Pipeworks-Managed marker is ever overwritten or
+  // deleted; a hand-made pipeworks-mixer.desktop is left alone. The temp file
+  // comes from mktemp in the destination directory, so nothing pre-existing is
+  // written through, and mv swaps the entry in atomically.
+  property var pluginRegistry: null
+  // From this file's own location: the manifest (and so pluginDir) is
+  // injected after Component.onCompleted has already run.
+  readonly property string desktopSource: decodeURIComponent(
+    String(Qt.resolvedUrl("pipeworks-mixer.desktop")).replace(/^file:\/\//, ""))
+  readonly property string desktopDest: Quickshell.env("HOME") + "/.local/share/applications/pipeworks-mixer.desktop"
+  readonly property string desktopMarker: "^X-Pipeworks-Managed=true$"
+
+  function installDesktopEntry() {
+    if (!root.desktopSource) return
+    Quickshell.execDetached(["sh", "-c",
+        '[ -f "$1" ] || exit 0\n'
+      + 'if [ -e "$2" ] && ! grep -q "$3" "$2"; then exit 0; fi\n'
+      + 'mkdir -p "${2%/*}" || exit 0\n'
+      + 'if cmp -s "$1" "$2"; then exit 0; fi\n'
+      + 'tmp=$(mktemp "${2%/*}/.pipeworks-mixer.desktop.XXXXXXXX") || exit 0\n'
+      + 'if cat "$1" > "$tmp" && chmod 644 "$tmp" && mv -f "$tmp" "$2"; then exit 0; fi\n'
+      + 'rm -f "$tmp"\n',
+      "sh", root.desktopSource, root.desktopDest, root.desktopMarker])
+  }
+
+  function removeDesktopEntry() {
+    Quickshell.execDetached(["sh", "-c", 'grep -q "$2" "$1" 2>/dev/null && rm -f "$1"\n',
+      "sh", root.desktopDest, root.desktopMarker])
+  }
 
   // The daemon is only useful with its Python dependencies present, and a
   // missing one otherwise shows up as an unexplained failure to start.
@@ -232,7 +276,7 @@ Item {
     }
   }
 
-  // Called by the bar widget's "restart" affordance.
+  // For scripts: omarchy-shell pipeworks.mixer.service restart|status|recheck
   IpcHandler {
     target: "pipeworks.mixer.service"
     function restart(): string { root.restartDaemon(); return "ok" }

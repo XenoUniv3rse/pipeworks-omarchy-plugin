@@ -5,7 +5,7 @@
   "version": "1.0.0",
   "author": "Ettiene Birkhoff",
   "license": "MIT",
-  "description": "Voicemeeter-style virtual audio mixer for PipeWire with MIDI control surface support.",
+  "description": "Voicemeeter-style virtual audio mixer for PipeWire with MIDI control surface support. Opens as an app from the launcher.",
   "homepage": "https://github.com/ebirkhoff/pipeworks-omarchy-plugin",
   "repository": "https://github.com/ebirkhoff/pipeworks-omarchy-plugin",
   "keywords": [
@@ -18,39 +18,10 @@
   ],
   "kinds": [
     "service",
-    "bar-widget",
     "panel"
   ],
   "entryPoints": {
     "service": "Service.qml",
-    "barWidget": "MixerWidget.qml",
     "panel": "MixerWindow.qml"
-  },
-  "barWidget": {
-    "displayName": "Pipeworks Mixer",
-    "description": "Per-channel faders, mutes and routing for the Pipeworks audio mixer",
-    "category": "Audio",
-    "allowMultiple": false,
-    "defaultSection": "right",
-    "defaults": {
-      "mutedIndicatorIgnore": "",
-      "scrollStrip": ""
-    },
-    "schema": [
-      {
-        "key": "mutedIndicatorIgnore",
-        "type": "string",
-        "label": "Ignore these strips in the mute indicator",
-        "defaultValue": "",
-        "description": "Comma-separated strip names or ids whose mute state should not light the bar icon. Useful for an output you normally leave muted, which would otherwise keep the icon lit permanently."
-      },
-      {
-        "key": "scrollStrip",
-        "type": "string",
-        "label": "Strip the mouse wheel adjusts",
-        "defaultValue": "",
-        "description": "Name or id of the strip that scrolling on the bar icon turns up and down. Empty means the first output."
-      }
-    ]
   }
 }

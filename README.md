@@ -2,8 +2,8 @@
 
 A Voicemeeter-style virtual audio mixer for PipeWire, as a single Omarchy shell
 plugin. Give every application its own channel, route channels to any of your
-outputs, and control it all from the bar, the mixer window, or a MIDI control
-surface.
+outputs, and control it all from the mixer window (an app in the launcher) or
+a MIDI control surface.
 
 ![The mixer window](docs/screenshots/window.png)
 
@@ -11,7 +11,6 @@ surface.
 
 ```sh
 omarchy plugin add https://github.com/XenoUniv3rse/pipeworks-omarchy-plugin.git --enable
-omarchy bar put pipeworks.mixer --before omarchy.audio
 sudo pacman -S python-gobject python-rtmidi
 ```
 
@@ -23,8 +22,11 @@ Optional extras:
 | `python-numpy` | The live spectrum in the EQ tuner |
 
 The plugin bundles its daemon and the shell keeps it running — there is no
-separate app and no systemd unit. The bar widget tells you if a required
-package is missing, with the command to copy, and checks again by itself.
+separate systemd unit. While the plugin is enabled it keeps
+`pipeworks-mixer.desktop` in `~/.local/share/applications`, so **Pipeworks
+Mixer** shows up in the app search (SUPER+SPACE); disabling the plugin removes
+it. If a required package is missing the window says which, with the command to
+copy, and checks again by itself.
 
 On its first start Pipeworks sets itself up for the machine it is on: one
 output (your default speakers or headphones), your default microphone, and the
@@ -36,9 +38,8 @@ apps then start in **System**.
 
 | Do this | To |
 |---|---|
-| Left-click the bar icon | Open the fader panel |
-| Middle-click the bar icon | Open the mixer window |
-| Scroll on the bar icon | Turn the first output up or down (`omarchy bar set pipeworks.mixer scrollStrip "Music"` to pick another strip) |
+| Search for "Pipeworks" in the app launcher | Open the mixer window |
+| `omarchy-shell shell summon pipeworks.mixer '{}'` | The same, for a keybind or another plugin |
 | Drag an app chip onto a channel | Move that app there — remembered next time it starts |
 | Click a channel's ★ | Make it where new apps start (your default sink) |
 | Click an output button on a channel | Send that channel to that output |
@@ -53,9 +54,7 @@ Strips come in three kinds:
   feed one input, each with its own level.
 * **Outputs** — your real devices, each with a fader, mute, solo and effects.
 
-Level meters go amber at -12 dBFS and red at -3. The bar icon lights up when
-anything is muted; to leave out a strip you keep muted on purpose:
-`omarchy bar set pipeworks.mixer mutedIndicatorIgnore "Roof"`.
+Level meters go amber at -12 dBFS and red at -3.
 
 ### Settings
 
@@ -117,7 +116,7 @@ the window says so.
 ### Scenes
 
 A scene saves every level, mute, solo and route under a name. **Save scene** in
-the window; click a scene (or its button in the bar panel) to recall it. The
+the window; click a scene to recall it. The
 scene matching the live mix is highlighted. Its ⚙ renames, updates, deletes,
 or binds it to a button on the board.
 
@@ -143,8 +142,7 @@ their LEDs on boards that have them.
 * The ✕ next to a binding clears it. Learning a control that is already bound
   moves it, and the window says from where.
 * Bindings remember the MIDI channel, so boards with layers work.
-* **MIDI-only volume** (the lock in the window header, or the button at the
-  bottom of the bar panel) stops software from
+* **MIDI-only volume** (the lock in the window header) stops software from
   moving levels; faders go dim. Mute, solo and routing still work.
 * **Soft takeover** (in Settings, on by default): after a level changes on screen, a
   physical fader does nothing until you bring it to that level, so levels
@@ -206,8 +204,8 @@ The window can open straight to a dialog:
 
 ### How it works
 
-The daemon (`daemon/`, Python) owns the audio and draws nothing; the bar
-widget and the window are QML in the Omarchy shell, so they follow your theme.
+The daemon (`daemon/`, Python) owns the audio and draws nothing; the
+window is QML in the Omarchy shell, so they follow your theme.
 The shell's `Service.qml` keeps the daemon running, judging it alive by its
 name on the session bus. Closing the window stops nothing but the meters.
 
@@ -229,9 +227,9 @@ devices' own, so they apply everywhere that microphone is used.
 
 ```
 Service.qml        keeps the daemon running
-MixerWidget.qml    the bar icon and fader panel
-MixerWindow.qml    the mixer window
-MixerModel.qml     state and actions shared by both
+MixerWindow.qml    the mixer window             DaemonStatus.qml  why it is empty
+MixerModel.qml     state and actions
+pipeworks-mixer.desktop  the launcher entry the service installs
 MixerStrip.qml     one strip as a card          StripGroup.qml   a row of them
 StripSettings.qml  a strip's settings dialog    SceneSettings.qml  a scene's
 GlobalSettings.qml the ⚙ Settings dialog

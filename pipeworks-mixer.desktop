@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Pipeworks Mixer
+GenericName=Audio Mixer
+Comment=Virtual audio mixer for PipeWire: faders, routing, EQ and MIDI control
+Exec=omarchy-shell shell summon pipeworks.mixer {}
+TryExec=omarchy-shell
+Icon=multimedia-volume-control
+Terminal=false
+StartupNotify=false
+Categories=AudioVideo;Audio;Mixer;
+Keywords=pipeworks;mixer;audio;volume;pipewire;sound;midi;eq;routing;
+X-Pipeworks-Managed=true
