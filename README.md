@@ -23,10 +23,12 @@ Optional extras:
 
 The plugin bundles its daemon and the shell keeps it running — there is no
 separate systemd unit. While the plugin is enabled it keeps
-`pipeworks-mixer.desktop` in `~/.local/share/applications`, so **Pipeworks
-Mixer** shows up in the app search (SUPER+SPACE); disabling the plugin removes
-it. If a required package is missing the window says which, with the command to
+`pipeworks-mixer.desktop` in `~/.local/share/applications` and its icon in
+`~/.local/share/icons`, so **Pipeworks Mixer** shows up in the app search
+(SUPER+SPACE); disabling the plugin removes them. If a required package is missing the window says which, with the command to
 copy, and checks again by itself.
+
+![Pipeworks Mixer in the app search](docs/screenshots/launcher.png)
 
 On its first start Pipeworks sets itself up for the machine it is on: one
 output (your default speakers or headphones), your default microphone, and the
@@ -229,7 +231,7 @@ devices' own, so they apply everywhere that microphone is used.
 Service.qml        keeps the daemon running
 MixerWindow.qml    the mixer window             DaemonStatus.qml  why it is empty
 MixerModel.qml     state and actions
-pipeworks-mixer.desktop  the launcher entry the service installs
+pipeworks-mixer.desktop  the launcher entry the service installs, with pipeworks-mixer.svg
 MixerStrip.qml     one strip as a card          StripGroup.qml   a row of them
 StripSettings.qml  a strip's settings dialog    SceneSettings.qml  a scene's
 GlobalSettings.qml the ⚙ Settings dialog

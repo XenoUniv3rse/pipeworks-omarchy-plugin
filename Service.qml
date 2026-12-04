@@ -98,38 +98,53 @@ Item {
   // ------------------------------------------------------ launcher entry
   //
   // Pipeworks opens as an app: pipeworks-mixer.desktop in
-  // ~/.local/share/applications puts it in the SUPER+SPACE search. Omarchy has
-  // no install hook, but runs a plugin's service exactly while it is enabled,
-  // so the service keeps the entry in place.
+  // ~/.local/share/applications puts it in the SUPER+SPACE search, with its
+  // own icon in ~/.local/share/icons so it does not depend on the icon theme.
+  // Omarchy has no install hook, but runs a plugin's service exactly while it
+  // is enabled, so the service keeps both in place.
   //
   // Only a file carrying the X-Pipeworks-Managed marker is ever overwritten or
-  // deleted; a hand-made pipeworks-mixer.desktop is left alone. The temp file
+  // deleted; a hand-made file of the same name is left alone. Each temp file
   // comes from mktemp in the destination directory, so nothing pre-existing is
-  // written through, and mv swaps the entry in atomically.
+  // written through, and mv swaps the file in atomically.
   property var pluginRegistry: null
   // From this file's own location: the manifest (and so pluginDir) is
   // injected after Component.onCompleted has already run.
-  readonly property string desktopSource: decodeURIComponent(
-    String(Qt.resolvedUrl("pipeworks-mixer.desktop")).replace(/^file:\/\//, ""))
-  readonly property string desktopDest: Quickshell.env("HOME") + "/.local/share/applications/pipeworks-mixer.desktop"
+  function bundled(name) {
+    return decodeURIComponent(String(Qt.resolvedUrl(name)).replace(/^file:\/\//, ""))
+  }
+  readonly property string dataHome: Quickshell.env("XDG_DATA_HOME") || (Quickshell.env("HOME") + "/.local/share")
+  // [source, destination] pairs.
+  readonly property var launcherFiles: [
+    [bundled("pipeworks-mixer.desktop"), dataHome + "/applications/pipeworks-mixer.desktop"],
+    [bundled("pipeworks-mixer.svg"), dataHome + "/icons/hicolor/scalable/apps/pipeworks-mixer.svg"]
+  ]
   readonly property string desktopMarker: "^X-Pipeworks-Managed=true$"
 
+  // Arguments: the marker, then source and destination pairs.
   function installDesktopEntry() {
-    if (!root.desktopSource) return
-    Quickshell.execDetached(["sh", "-c",
-        '[ -f "$1" ] || exit 0\n'
-      + 'if [ -e "$2" ] && ! grep -q "$3" "$2"; then exit 0; fi\n'
-      + 'mkdir -p "${2%/*}" || exit 0\n'
-      + 'if cmp -s "$1" "$2"; then exit 0; fi\n'
-      + 'tmp=$(mktemp "${2%/*}/.pipeworks-mixer.desktop.XXXXXXXX") || exit 0\n'
-      + 'if cat "$1" > "$tmp" && chmod 644 "$tmp" && mv -f "$tmp" "$2"; then exit 0; fi\n'
-      + 'rm -f "$tmp"\n',
-      "sh", root.desktopSource, root.desktopDest, root.desktopMarker])
+    var args = ["sh", "-c",
+        'marker=$1; shift\n'
+      + 'while [ $# -ge 2 ]; do src=$1; dst=$2; shift 2\n'
+      + '  [ -f "$src" ] || continue\n'
+      + '  if [ -e "$dst" ] && ! grep -q "$marker" "$dst"; then continue; fi\n'
+      + '  mkdir -p "${dst%/*}" || continue\n'
+      + '  cmp -s "$src" "$dst" && continue\n'
+      + '  tmp=$(mktemp "${dst%/*}/.pipeworks.XXXXXXXX") || continue\n'
+      + '  if cat "$src" > "$tmp" && chmod 644 "$tmp" && mv -f "$tmp" "$dst"; then continue; fi\n'
+      + '  rm -f "$tmp"\n'
+      + 'done\n',
+      "sh", root.desktopMarker]
+    for (var i = 0; i < root.launcherFiles.length; i++) args = args.concat(root.launcherFiles[i])
+    Quickshell.execDetached(args)
   }
 
   function removeDesktopEntry() {
-    Quickshell.execDetached(["sh", "-c", 'grep -q "$2" "$1" 2>/dev/null && rm -f "$1"\n',
-      "sh", root.desktopDest, root.desktopMarker])
+    var args = ["sh", "-c",
+      'marker=$1; shift\nfor f in "$@"; do grep -q "$marker" "$f" 2>/dev/null && rm -f "$f"; done\n',
+      "sh", root.desktopMarker]
+    for (var i = 0; i < root.launcherFiles.length; i++) args.push(root.launcherFiles[i][1])
+    Quickshell.execDetached(args)
   }
 
   // The daemon is only useful with its Python dependencies present, and a

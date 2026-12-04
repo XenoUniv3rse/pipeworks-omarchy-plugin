@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+<!--
+X-Pipeworks-Managed=true
+Pipeworks Mixer app icon: three faders in the mixer's channel colours.
+-->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3a3a3f"/>
+      <stop offset="1" stop-color="#232326"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="112" height="112" rx="26" fill="url(#bg)"/>
+  <rect x="8.5" y="8.5" width="111" height="111" rx="25.5" fill="none" stroke="#ffffff" stroke-opacity="0.12"/>
+  <g stroke-linecap="round">
+    <line x1="40" y1="30" x2="40" y2="98" stroke="#ffffff" stroke-opacity="0.16" stroke-width="7"/>
+    <line x1="64" y1="30" x2="64" y2="98" stroke="#ffffff" stroke-opacity="0.16" stroke-width="7"/>
+    <line x1="88" y1="30" x2="88" y2="98" stroke="#ffffff" stroke-opacity="0.16" stroke-width="7"/>
+    <line x1="40" y1="76" x2="40" y2="98" stroke="#5ec4b0" stroke-width="7"/>
+    <line x1="64" y1="52" x2="64" y2="98" stroke="#e0699a" stroke-width="7"/>
+    <line x1="88" y1="66" x2="88" y2="98" stroke="#ef8f4f" stroke-width="7"/>
+  </g>
+  <g fill="#f2f2f2" stroke="#232326" stroke-width="3">
+    <rect x="28" y="68" width="24" height="14" rx="5"/>
+    <rect x="52" y="44" width="24" height="14" rx="5"/>
+    <rect x="76" y="58" width="24" height="14" rx="5"/>
+  </g>
+</svg>
