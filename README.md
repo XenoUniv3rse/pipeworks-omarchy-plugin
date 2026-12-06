@@ -134,7 +134,8 @@ any strip's settings and move the control you want.
 
 No board — on a laptop, say? Choose **Keyboard (volume keys)** instead and pick
 which strip the keys adjust (the first output unless you choose another). Volume
-up and down move it 5%, 1% with Alt, and Mute mutes it, with the usual OSD.
+up and down move it 5%, 1% with Alt, and Mute mutes it, with the usual OSD;
+volume up or down on a muted strip unmutes it too.
 With a board in use instead, the volume keys are turned off, so only the board
 moves levels — Settings has a switch to leave them to your usual bindings
 instead. Either way Pipeworks takes the keys in Hyprland at runtime; your

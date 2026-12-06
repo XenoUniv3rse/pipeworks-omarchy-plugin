@@ -222,7 +222,12 @@ class MixerService:
         self.state.publish()
 
     def keyboard_volume(self, command):
-        """One press of a volume key."""
+        """One press of a volume key.
+
+        Up or down on a muted strip unmutes it as well, the way a laptop's
+        volume keys behave. Only the keyboard surface does this: a board's
+        fader moving under a mute leaves the mute alone.
+        """
         kind, strip_id = self.mixer.keyboard_target()
         if strip_id is None:
             return
@@ -237,6 +242,11 @@ class MixerService:
         step = {"up": STEP, "down": -STEP, "up-fine": FINE_STEP, "down-fine": -FINE_STEP}.get(command)
         if step is None:
             return
+        if kind == "output":
+            if self.mixer.config["output_muted"].get(strip_id):
+                self.mixer.set_output_mute(strip_id, False)
+        elif self.mixer.config["muted"].get(strip_id):
+            self.mixer.set_mute(strip_id, False)
         self.mixer.nudge(kind, strip_id, step)
         self._on_surface("level", "output_volume_cc" if kind == "output" else "volume_cc",
                          strip_id, None)
